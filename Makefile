@@ -150,7 +150,7 @@ UPROGS=\
 	$U/_grind\
 	$U/_wc\
         $U/_uptime\
-	$U/_diff\
+
 	$U/_zombie\
 	$U/_logstress\
 	$U/_forphan\
