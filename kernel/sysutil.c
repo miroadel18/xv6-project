@@ -15,8 +15,8 @@ sys_getppid(void)
 uint64
 sys_getptable(void)
 {
-  uint64 addr;   // where the program wants the answer
-  int nproc;     // how many processes fit there
+  uint64 addr; // where the program wants the answer
+  int nproc;   // how many processes fit there
 
   argint(0, &nproc);
   argaddr(1, &addr);
@@ -27,6 +27,13 @@ uint64
 sys_usepriority(void)
 {
   policy = PRIORITY;
+  return 0;
+}
+
+uint64
+sys_usefcfs(void)
+{
+  policy = FCFS;
   return 0;
 }
 
@@ -95,9 +102,8 @@ sys_datetime(void)
 
   p = myproc();
 
-  if (copyout(p->pagetable, p->sz, addr,
-            (char *)&dt, sizeof(dt)) < 0)
- 	 return -1;
+  if (copyout(p->pagetable, p->sz, addr, (char *)&dt, sizeof(dt)) < 0)
+    return -1;
 
   return 0;
 }

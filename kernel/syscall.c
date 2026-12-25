@@ -108,6 +108,7 @@ extern uint64 sys_getptable(void);
 extern uint64 sys_datetime(void);
 extern uint64 sys_setpriority(void);
 extern uint64 sys_usepriority(void);
+extern uint64 sys_usefcfs(void);
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
@@ -139,6 +140,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_datetime] = sys_datetime,
   [SYS_setpriority] = sys_setpriority,
   [SYS_usepriority] = sys_usepriority,
+  [SYS_usefcfs] = sys_usefcfs,
 };
 
 void

@@ -8,8 +8,8 @@ work(char *name, int priority)
 
   setpriority(priority);
   printf("%s started, priority %d\n", name, priority);
-  for(i = 0; i < 300000000; i++)
-    ;                       // keep the CPU busy
+  for (i = 0; i < 300000000; i++)
+    ; // keep the CPU busy
   printf("%s finished\n", name);
   exit(0);
 }
@@ -18,10 +18,10 @@ int
 main(void)
 {
   usepriority();
-  if(fork() == 0)
+  if (fork() == 0)
     work("LOW", 5);
-  pause(5);                 // let LOW run first
-  if(fork() == 0)
+  pause(5); // let LOW run first
+  if (fork() == 0)
     work("HIGH", 20);
   wait(0);
   wait(0);

@@ -22,9 +22,7 @@ main(int argc, char *argv[])
     exit(1);
   }
 
-  printf("Current UTC time: %d-%d-%d %d:%d:%d\n",
-       dt.year, dt.month, dt.day,
-       dt.hour, dt.minute, dt.second);
+  printf("Current UTC time: %d-%d-%d %d:%d:%d\n", dt.year, dt.month, dt.day,
+         dt.hour, dt.minute, dt.second);
   exit(0);
 }
-

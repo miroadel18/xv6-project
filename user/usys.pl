@@ -48,3 +48,4 @@ entry("getptable");
 entry("datetime");
 entry("setpriority");
 entry("usepriority");
+entry("usefcfs");

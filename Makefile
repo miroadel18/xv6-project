@@ -150,7 +150,7 @@ UPROGS=\
 	$U/_grind\
 	$U/_wc\
         $U/_uptime\
-
+        $U/_diff\
 	$U/_zombie\
 	$U/_logstress\
 	$U/_forphan\
@@ -161,6 +161,7 @@ UPROGS=\
 	$U/_ps\
 	$U/_datetime\
 	$U/_priotest\
+	$U/_fcfstest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
