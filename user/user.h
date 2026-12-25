@@ -1,7 +1,8 @@
 #define SBRK_ERROR ((char *)-1)
 
 struct stat;
-
+struct procinfo;
+struct datetime;
 // system calls
 int fork(void);
 int exit(int) __attribute__((noreturn));
@@ -21,10 +22,15 @@ int mkdir(const char *);
 int chdir(const char *);
 int dup(int);
 int getpid(void);
+int getptable(int, char *);
+int usepriority(void);
 char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
+int getppid(void);
+int datetime(struct datetime *);
+int setpriority(int);
 
 // ulib.c
 int stat(const char *, struct stat *);
