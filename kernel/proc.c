@@ -4,6 +4,7 @@
 #include "riscv.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "procinfo.h"
 #include "defs.h"
 
 struct cpu cpus[NCPU];
@@ -716,3 +717,38 @@ parentpid(void)
   return ppid;
 }
 
+// Copy information about up to nproc processes to the user address addr.
+// Returns 1 on success, 0 on failure.
+int
+getptable(uint64 addr, int nproc)
+{
+  struct proc *p;
+  struct procinfo info;
+  int n = 0;
+
+  if(addr == 0 || nproc < 1)
+    return 0;
+
+  for(p = proc; p < &proc[NPROC] && n < nproc; p++){
+    acquire(&wait_lock);
+    acquire(&p->lock);
+    if(p->state == UNUSED){
+      release(&p->lock);
+      release(&wait_lock);
+      continue;
+    }
+    info.pid = p->pid;
+    info.ppid = p->parent ? p->parent->pid : 0;
+    info.state = p->state;
+    info.sz = p->sz;
+    safestrcpy(info.name, p->name, sizeof(info.name));
+    release(&p->lock);
+    release(&wait_lock);
+
+    if(copyout(myproc()->pagetable, myproc()->sz, addr + n * sizeof(info),
+               (char *)&info, sizeof(info)) < 0)
+      return 0;
+    n++;
+  }
+  return 1;
+}
