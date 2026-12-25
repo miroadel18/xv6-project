@@ -12,7 +12,7 @@ main(void)
 {
   int i, ppid;
 
-  if(getptable(table, NPROC) == 0){
+    if(getptable(NPROC, (char *)table) == 0){
     fprintf(2, "ps: getptable failed\n");
     exit(1);
   }
