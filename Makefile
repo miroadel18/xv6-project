@@ -149,6 +149,7 @@ UPROGS=\
 	$U/_usertests\
 	$U/_grind\
 	$U/_wc\
+        $U/_uptime\
 	$U/_diff\
 	$U/_zombie\
 	$U/_logstress\
@@ -158,9 +159,10 @@ UPROGS=\
 	$U/_find\
 	$U/_cp\
 	$U/_ps\
-        $U/_datetime\
+	$U/_datetime\
+	$U/_priotest\
 
-     fs.img: mkfs/mkfs README $(UPROGS)
+fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
 
 -include kernel/*.d user/*.d

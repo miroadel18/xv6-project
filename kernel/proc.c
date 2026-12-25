@@ -10,6 +10,7 @@
 struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
+int policy = ROUNDROBIN;   // the scheduler in use now
 
 struct proc *initproc;
 
@@ -115,6 +116,7 @@ allocproc(void)
   for (p = proc; p < &proc[NPROC]; p++) {
     acquire(&p->lock);
     if (p->state == UNUSED) {
+      p->priority = 10;
       goto found;
     } else {
       release(&p->lock);
@@ -168,6 +170,7 @@ freeproc(struct proc *p)
   p->chan = 0;
   p->killed = 0;
   p->xstate = 0;
+  p->priority = 0;
   p->state = UNUSED;
 }
 
@@ -429,47 +432,50 @@ kwait(uint64 addr)
 void
 scheduler(void)
 {
-  struct proc *p;
+  struct proc *p, *best;
   struct cpu *c = mycpu();
+  int i, start = 0, high = 0;
 
   c->proc = 0;
-  for (;;) {
-    // The most recent process to run may have had interrupts
-    // turned off; enable them to avoid a deadlock if all
-    // processes are waiting. Then turn them back off
-    // to avoid a possible race between an interrupt
-    // and wfi.
+  for(;;){
+    // Let waiting interrupts happen, then turn them off again.
     intr_on();
     intr_off();
 
-    int found = 0;
-    for (p = proc; p < &proc[NPROC]; p++) {
+    // Find the runnable process with the highest priority.
+    best = 0;
+    for(i = 0; i < NPROC; i++){
+      p = &proc[(start + i) % NPROC];
       acquire(&p->lock);
-      if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
-
-        // Don't re-enable interrupts on release.
-        mycpu()->intena = 0;
-
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
-        found = 1;
+            if(p->state == RUNNABLE && (best == 0 ||
+         (policy == PRIORITY && p->priority > high))){
+        best = p;
+        high = p->priority;
       }
       release(&p->lock);
     }
-    if (found == 0) {
+
+    if(best == 0){
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
+      continue;
     }
+
+    acquire(&best->lock);
+    if(best->state == RUNNABLE){    // another CPU may have taken it
+      start = (best - proc) + 1;    // equal priorities take turns
+      best->state = RUNNING;
+      c->proc = best;
+      swtch(&c->context, &best->context);
+
+      // The process has stopped running for now.
+      mycpu()->intena = 0;
+      c->proc = 0;
+    }
+    release(&best->lock);
   }
 }
-
+        // Don't re-enable int
 // Switch to scheduler.  Must hold only p->lock
 // and have changed proc->state. Saves and restores
 // intena because intena is a property of this
@@ -720,10 +726,11 @@ parentpid(void)
 // Copy information about up to nproc processes to the user address addr.
 // Returns 1 on success, 0 on failure.
 int
-getptable(uint64 addr, int nproc)
+getptable(int nproc, char *buffer)
 {
   struct proc *p;
   struct procinfo info;
+  uint64 addr = (uint64)buffer;
   int n = 0;
 
   if(addr == 0 || nproc < 1)
