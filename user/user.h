@@ -2,7 +2,7 @@
 
 struct stat;
 struct procinfo;
-
+struct datetime;
 // system calls
 int fork(void);
 int exit(int) __attribute__((noreturn));
@@ -29,6 +29,7 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int getppid(void);
+int datetime(struct datetime *);
 int setpriority(int);
 
 // ulib.c
