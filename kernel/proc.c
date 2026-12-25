@@ -112,11 +112,17 @@ static struct proc *
 allocproc(void)
 {
   struct proc *p;
+  uint creation_time;
+
+  acquire(&tickslock);
+  creation_time = ticks;
+  release(&tickslock);
 
   for (p = proc; p < &proc[NPROC]; p++) {
     acquire(&p->lock);
     if (p->state == UNUSED) {
       p->priority = 10;
+      p->creation_time = creation_time;
       goto found;
     } else {
       release(&p->lock);
@@ -434,48 +440,53 @@ scheduler(void)
 {
   struct proc *p, *best;
   struct cpu *c = mycpu();
-  int i, start = 0, high = 0;
+  int i, start = 0, high;
 
   c->proc = 0;
   for(;;){
-    // Let waiting interrupts happen, then turn them off again.
     intr_on();
     intr_off();
 
-    // Find the runnable process with the highest priority.
     best = 0;
+    high = -1;
+
     for(i = 0; i < NPROC; i++){
       p = &proc[(start + i) % NPROC];
       acquire(&p->lock);
-            if(p->state == RUNNABLE && (best == 0 ||
-         (policy == PRIORITY && p->priority > high))){
-        best = p;
-        high = p->priority;
+
+      if(p->state == RUNNABLE){
+        if(best == 0 ||
+           (policy == PRIORITY && p->priority > high) ||
+           (policy == FCFS &&
+             (p->creation_time < best->creation_time ||
+              (p->creation_time == best->creation_time &&
+               p->pid < best->pid)))){
+          best = p;
+          high = p->priority;
+        }
       }
+
       release(&p->lock);
     }
 
     if(best == 0){
-      // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
       continue;
     }
 
     acquire(&best->lock);
-    if(best->state == RUNNABLE){    // another CPU may have taken it
-      start = (best - proc) + 1;    // equal priorities take turns
+    if(best->state == RUNNABLE){
+      start = (best - proc) + 1;
       best->state = RUNNING;
       c->proc = best;
       swtch(&c->context, &best->context);
-
-      // The process has stopped running for now.
       mycpu()->intena = 0;
       c->proc = 0;
     }
     release(&best->lock);
   }
 }
-        // Don't re-enable int
+// Don't re-enable int
 // Switch to scheduler.  Must hold only p->lock
 // and have changed proc->state. Saves and restores
 // intena because intena is a property of this

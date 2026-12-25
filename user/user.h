@@ -24,6 +24,7 @@ int dup(int);
 int getpid(void);
 int getptable(int, char *);
 int usepriority(void);
+int usefcfs(void);
 char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);

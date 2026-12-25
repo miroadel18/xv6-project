@@ -31,6 +31,13 @@ sys_usepriority(void)
 }
 
 uint64
+sys_usefcfs(void)
+{
+  policy = FCFS;
+  return 0;
+}
+
+uint64
 sys_setpriority(void)
 {
   int priority;

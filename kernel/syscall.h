@@ -26,3 +26,4 @@
 #define SYS_datetime 25
 #define SYS_setpriority 26
 #define SYS_usepriority 27
+#define SYS_usefcfs 28

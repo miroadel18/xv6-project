@@ -161,6 +161,7 @@ UPROGS=\
 	$U/_ps\
 	$U/_datetime\
 	$U/_priotest\
+	$U/_fcfstest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
