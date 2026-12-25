@@ -8,7 +8,7 @@ work(char *name)
 
   printf("%s started\n", name);
 
-  for(i = 0; i < 300000000; i++)
+  for (i = 0; i < 300000000; i++)
     ;
 
   printf("%s finished\n", name);
@@ -20,10 +20,10 @@ main(void)
 {
   usefcfs();
 
-  if(fork() == 0)
+  if (fork() == 0)
     work("FIRST");
 
-  if(fork() == 0)
+  if (fork() == 0)
     work("SECOND");
 
   wait(0);

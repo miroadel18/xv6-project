@@ -29,8 +29,7 @@ isoption(char *s)
 int
 is_space_char(char ch)
 {
-  return ch == ' ' || ch == '\t' || ch == '\n' ||
-         ch == '\r' || ch == '\v';
+  return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v';
 }
 
 int
@@ -87,8 +86,8 @@ addcounts(struct counts *total, struct counts *one)
 }
 
 void
-printcounts(struct counts *c, int show_l, int show_w,
-            int show_c, int show_L, char *name)
+printcounts(struct counts *c, int show_l, int show_w, int show_c, int show_L,
+            char *name)
 {
   int first;
 
@@ -98,17 +97,20 @@ printcounts(struct counts *c, int show_l, int show_w,
     first = 0;
   }
   if (show_w) {
-    if (!first) printf(" ");
+    if (!first)
+      printf(" ");
     printf("%d", c->words);
     first = 0;
   }
   if (show_c) {
-    if (!first) printf(" ");
+    if (!first)
+      printf(" ");
     printf("%d", c->chars);
     first = 0;
   }
   if (show_L) {
-    if (!first) printf(" ");
+    if (!first)
+      printf(" ");
     printf("%d", c->longest);
   }
 
@@ -139,10 +141,14 @@ main(int argc, char *argv[])
 
     if (isoption(argv[i])) {
       for (p = argv[i] + 1; *p; p++) {
-        if (*p == 'l') show_l = 1;
-        else if (*p == 'w') show_w = 1;
-        else if (*p == 'c') show_c = 1;
-        else if (*p == 'L') show_L = 1;
+        if (*p == 'l')
+          show_l = 1;
+        else if (*p == 'w')
+          show_w = 1;
+        else if (*p == 'c')
+          show_c = 1;
+        else if (*p == 'L')
+          show_L = 1;
         else {
           printf("wc: unknown option -%c\n", *p);
           usage();
