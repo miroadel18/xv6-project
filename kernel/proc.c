@@ -701,3 +701,18 @@ procdump(void)
     printk("\n");
   }
 }
+
+// Return the PID of the parent of the current process (0 if there is none).
+int
+parentpid(void)
+{
+  struct proc *p = myproc();   // the process that made the system call
+  int ppid = 0;
+
+  acquire(&wait_lock);         // so the parent cannot change while we read it
+  if(p->parent)
+    ppid = p->parent->pid;
+  release(&wait_lock);
+  return ppid;
+}
+
